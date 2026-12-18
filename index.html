@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>جوال صالون لمسة حرير • iOS</title>
+  <style>
+    /* ================= DESIGN TOKENS & WALLPAPER THEME ================= */
+    :root {
+      --bg-black: #000000;
+      --white: #ffffff;
+      --ios-blue: #0a84ff;
+      --ios-green: #30d158;
+      --ios-red: #ff453a;
+      --ios-yellow: #ffd60a;
+      --phone-wallpaper: url('GEM_PHOTO_8DD06346-3D48-4A06-802B-E7C4B1859C77_L0_001_AA08ACF8-37DE-4F85-9994-1B7C778F9DF2_IMG_0609.jpeg');
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: #000000;
+      color: var(--white);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "IBM Plex Sans Arabic", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* ================= iPHONE FRAME ================= */
+    .iphone-frame {
+      width: 100%;
+      max-width: 540px;
+      height: min(900px, 98vh);
+      background: #000000;
+      border-radius: 52px;
+      border: 4px solid #252832;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.96);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Unified Lock & Home Wallpaper Layer */
+    .iphone-wallpaper {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background-image:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.36) 0%, rgba(0, 0, 0, 0.20) 48%, rgba(0, 0, 0, 0.56) 100%),
+        var(--phone-wallpaper);
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      pointer-events: none;
+      touch-action: none;
+    }
+
+    @media (max-width: 600px) {
+      .iphone-frame {
+        max-width: 100%;
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+        border: none;
+      }
+    }
+
+    /* ================= STATUS BAR & CENTERED DYNAMIC ISLAND ================= */
+    .ios-top-chrome {
+      position: relative;
+      z-index: 30;
+      padding: 10px 22px 6px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--white);
+      flex-shrink: 0;
+      background: #000000;
+    }
+
+    .ios-top-chrome > span:first-child {
+      justify-self: start;
+    }
+
+    .dynamic-island {
+      grid-column: 2;
+      justify-self: center;
+      width: 120px;
+      height: 31px;
+      background: #000000;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .dynamic-island.expanded {
+      width: 225px;
+      height: 38px;
+      padding: 0 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #4ade80;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= PUSH BANNER ================= */
+    .ios-banner {
+      position: absolute;
+      top: 50px;
+      left: 12px;
+      right: 12px;
+      z-index: 45;
+      background: rgba(26, 28, 36, 0.95);
+      backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 22px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transform: translateY(-140%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      cursor: pointer;
+    }
+
+    .ios-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .banner-app-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .banner-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .banner-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .banner-time {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .banner-text {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.92);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= SCREENS ================= */
+    .screen {
+      position: relative;
+      z-index: 15;
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: transparent;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: screenAppear 0.22s ease;
+    }
+
+    @keyframes screenAppear {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ================= LOCK SCREEN ================= */
+    .lock-screen {
+      padding: 12px 16px 14px;
+      justify-content: space-between;
+      text-align: center;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+    }
+
+    .lock-date-ios {
+      font-size: 16.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .lock-clock-ios {
+      font-size: 74px;
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -2px;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lock-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: right;
+      margin-top: 10px;
+      margin-bottom: 12px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .lock-notif {
+      background: rgba(22, 24, 31, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 19px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+      text-shadow: none;
+    }
+
+    .lock-bottom-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 14px 4px;
+    }
+
+    .lock-quick-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(26, 28, 35, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .swipe-unlock-pill {
+      background: rgba(26, 28, 35, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ================= PASSCODE SCREEN ================= */
+    .passcode-screen {
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(12px);
+    }
+
+    .passcode-dots {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .passcode-dots.shake {
+      animation: shakeDots 0.35s ease;
+    }
+
+    @keyframes shakeDots {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-6px); }
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.6px solid rgba(255, 255, 255, 0.9);
+      background: transparent;
+    }
+
+    .dot.filled {
+      background: #ffffff;
+    }
+
+    .ios-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 76px);
+      gap: 15px 22px;
+      direction: ltr;
+    }
+
+    .ios-key {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .ios-key .num {
+      font-size: 29px;
+      line-height: 1;
+    }
+
+    .ios-key .letters {
+      font-size: 9px;
+      letter-spacing: 1.4px;
+      opacity: 0.78;
+      margin-top: 2px;
+    }
+
+    .ios-key.ghost {
+      background: transparent;
+      border: none;
+      font-size: 15px;
+    }
+
+    /* ================= HOME SCREEN ================= */
+    .home-screen {
+      width: 100%;
+      padding: 16px 18px 14px;
+      justify-content: space-between;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.78);
+    }
+
+    .home-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px 12px;
+      margin-top: 6px;
+      margin-bottom: auto;
+    }
+
+    .app-launcher {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      padding: 0;
+      color: #fff;
+      font-family: inherit;
+      cursor: pointer;
+      position: relative;
+      z-index: 20;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    .app-launcher:active .squircle {
+      transform: scale(0.92);
+    }
+
+    .squircle {
+      width: 62px;
+      height: 62px;
+      border-radius: 16px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 0.12s ease;
+    }
+
+    .squircle {
+      width: 62px;
+      height: 62px;
+      border-radius: 16px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .squircle.dock-size {
+      width: 54px;
+      height: 54px;
+      border-radius: 14.5px;
+    }
+
+    .squircle-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-wa-bg {
+      background: linear-gradient(180deg, #3ce866 0%, #19c344 100%);
+    }
+
+    .icon-x-bg {
+      background: radial-gradient(circle at 30% 20%, #26282e 0%, #050507 75%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .icon-phone-bg {
+      background: linear-gradient(180deg, #43ea6b 0%, #18c243 100%);
+    }
+
+    .icon-notes-bg {
+      background: #ffffff;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .icon-report-bg {
+      background: linear-gradient(145deg, #252834 0%, #101218 100%);
+      border: 1px solid rgba(255, 214, 10, 0.45);
+    }
+
+    .notes-top-yellow {
+      width: 100%;
+      height: 27%;
+      background: linear-gradient(180deg, #ffe047 0%, #f7c616 100%);
+      border-bottom: 1.5px dashed #d4d4d8;
+    }
+
+    .notes-lines {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      padding: 4px 10px;
+    }
+
+    .notes-line {
+      height: 2px;
+      background: #d4d4d8;
+      border-radius: 2px;
+      width: 100%;
+    }
+
+    .ios-badge {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #ff3b30;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .app-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .ios-dock {
+      background: rgba(24, 26, 33, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 30px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    /* ================= SHARED APP HEADER ================= */
+    .ios-nav-bar {
+      background: rgba(16, 18, 24, 0.98);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .ios-back-btn {
+      background: none;
+      border: none;
+      color: var(--ios-blue);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ios-nav-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* ================= WHATSAPP APP ================= */
+    .wa-screen {
+      background: #0b141a;
+    }
+
+    .wa-search-bar {
+      margin: 10px 12px;
+      background: #1f2c34;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: #8696a0;
+    }
+
+    .wa-list {
+      display: flex;
+      flex-direction: column;
+      padding: 0 10px 20px;
+      gap: 6px;
+    }
+
+    .wa-chat-item {
+      background: #111b21;
+      border: 1px solid #1d2a32;
+      border-radius: 16px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+      font-family: inherit;
+      text-align: right;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .wa-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .wa-chat-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wa-chat-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .wa-chat-snippet {
+      font-size: 12.5px;
+      color: #8696a0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-chat-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    .wa-time {
+      font-size: 11px;
+      color: #00a884;
+      font-weight: 600;
+    }
+
+    .wa-unread {
+      background: #00a884;
+      color: #0b141a;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+
+    .wa-thread-wrap {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .wa-messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background-color: #0b141a;
+    }
+
+    .wa-date-chip {
+      align-self: center;
+      background: #182229;
+      color: #8696a0;
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: 10px;
+    }
+
+    .wa-msg {
+      max-width: 82%;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .wa-msg.client {
+      align-self: flex-start;
+      background: #202c33;
+      color: #e9edef;
+    }
+
+    .wa-msg.staff {
+      align-self: flex-end;
+      background: #005c4b;
+      color: #e9edef;
+    }
+
+    .wa-msg-time {
+      display: block;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.62);
+      text-align: left;
+      margin-top: 3px;
+    }
+
+    .wa-input-bar {
+      background: #1f2c34;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid #2a3942;
+    }
+
+    .wa-fake-input {
+      flex: 1;
+      background: #2a3942;
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: #d1d7db;
+      cursor: pointer;
+    }
+
+    .wa-send-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #00a884;
+      border: none;
+      color: #0b141a;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ios-keyboard-drawer {
+      background: #1c1d21;
+      border-top: 1px solid #2f3138;
+      padding: 8px 6px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ios-keyboard-drawer.open {
+      display: flex;
+    }
+
+    .quick-replies-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 4px 4px;
+    }
+
+    .quick-reply-chip {
+      background: #2c2e35;
+      border: 1px solid #3e414b;
+      color: #fff;
+      border-radius: 14px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .kb-key {
+      flex: 1;
+      max-width: 34px;
+      height: 36px;
+      background: #3a3c44;
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .kb-key.wide {
+      max-width: 68px;
+      font-size: 12px;
+      background: #2b2d34;
+    }
+
+    .kb-key.space {
+      max-width: 150px;
+      font-size: 12px;
+    }
+
+    /* ================= X APP ================= */
+    .x-screen {
+      background: #000000;
+    }
+
+    .x-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid #22252a;
+      background: rgba(0, 0, 0, 0.95);
+      position: sticky;
+      top: 49px;
+      z-index: 15;
+    }
+
+    .x-tab {
+      background: none;
+      border: none;
+      color: #71767b;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 11px 4px;
+      cursor: pointer;
+    }
+
+    .x-tab.active {
+      color: #ffffff;
+    }
+
+    .tweet {
+      padding: 13px 14px;
+      border-bottom: 1px solid #1e2126;
+      display: flex;
+      gap: 10px;
+    }
+
+    .tweet-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .tweet-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tweet-handle {
+      color: #71767b;
+      font-size: 12px;
+      direction: ltr;
+    }
+
+    .tweet-text {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #e7e9ea;
+      margin-bottom: 8px;
+    }
+
+    .tweet-stats {
+      display: flex;
+      justify-content: space-between;
+      max-width: 240px;
+      color: #71767b;
+      font-size: 12px;
+    }
+
+    .like-toggle {
+      background: none;
+      border: none;
+      color: inherit;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .like-toggle.liked {
+      color: #f91880;
+      font-weight: 700;
+    }
+
+    /* ================= PHONE APP ================= */
+    .phone-screen {
+      background: #000000;
+    }
+
+    .phone-list {
+      padding: 12px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .call-card {
+      background: #14161d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ================= INCOMING CALL OVERLAY ================= */
+    .incoming-call-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 6, 8, 0.94);
+      backdrop-filter: blur(16px);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 76px 24px 56px;
+      text-align: center;
+    }
+
+    .incoming-call-screen.active {
+      display: flex;
+      animation: screenAppear 0.25s ease;
+    }
+
+    .caller-avatar-lg {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 700;
+      margin: 0 auto 14px;
+    }
+
+    .call-btn-row {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      max-width: 270px;
+    }
+
+    .ios-call-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .ios-call-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    /* ================= NOTES APP ================= */
+    .notes-screen {
+      background: #121318;
+    }
+
+    .notes-pad {
+      margin: 12px 14px;
+      background: #fffdf5;
+      color: #1c1c1e;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .notes-pad-header {
+      background: linear-gradient(180deg, #ffe14d, #f6c318);
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 14.5px;
+      color: #3f2e00;
+      border-bottom: 2px dashed #d4c48a;
+    }
+
+    .notes-pad-body {
+      padding: 13px 15px;
+      font-size: 13.5px;
+      line-height: 1.75;
+    }
+
+    /* ================= REPORT SCREEN ================= */
+    .report-screen {
+      background: #0b0d12;
+    }
+
+    .report-wrap {
+      padding: 12px 14px 28px;
+    }
+
+    .report-card {
+      background: #14161d;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 18px;
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+
+    .report-q {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      margin-bottom: 9px;
+      display: block;
+    }
+
+    .ios-select {
+      width: 100%;
+      background: #222530;
+      color: #fff;
+      border: 1px solid #3a3f50;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .ios-primary-btn {
+      width: 100%;
+      background: var(--ios-blue);
+      color: #fff;
+      border: none;
+      border-radius: 15px;
+      padding: 13px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .report-feedback {
+      margin-top: 12px;
+      background: #14161d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 13px;
+      font-size: 13px;
+      line-height: 1.65;
+      display: none;
+    }
+
+    .report-feedback.show {
+      display: block;
+    }
+
+    /* ================= HOME BAR ================= */
+    .home-indicator-wrap {
+      padding: 6px 0 8px;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      z-index: 35;
+      background: #000000;
+      pointer-events: auto;
+    }
+
+    .home-indicator {
+      width: 134px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body>
+  <div class="iphone-frame">
+    <!-- Lock & Home Screen Wallpaper -->
+    <div class="iphone-wallpaper"></div>
+
+    <!-- Top iOS Chrome with Centered Dynamic Island -->
+    <div class="ios-top-chrome">
+      <span>4:30</span>
+      <div class="dynamic-island" id="dynamicIsland" onclick="pulseDynamicIsland('صالون لمسة حرير • متصل')"></div>
+    </div>
+
+    <!-- Incoming Call Screen -->
+    <div class="incoming-call-screen" id="incomingCallScreen">
+      <div>
+        <div style="font-size:14px;color:rgba(255,255,255,0.75);margin-bottom:14px;">مكالمة واردة • جوال</div>
+        <div class="caller-avatar-lg" id="incomingCallerAvatar">ر</div>
+        <div style="font-size:27px;font-weight:700;margin-bottom:6px;" id="incomingCallerName">راما (صاحبة الصالون)</div>
+        <div style="font-size:14.5px;color:#fde047;font-weight:600;" id="incomingCallerSub">اتصال بخصوص التقرير</div>
+      </div>
+      <div class="call-btn-row">
+        <button class="ios-call-btn" type="button" onclick="dismissIncomingCall()">
+          <span class="ios-call-circle" style="background:#30d158;">📞</span>
+          <span>رد</span>
+        </button>
+        <button class="ios-call-btn" type="button" onclick="dismissIncomingCall()">
+          <span class="ios-call-circle" style="background:#ff453a;">📵</span>
+          <span>رفض</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Lock Screen -->
+    <section class="screen lock-screen active" id="lockScreen">
+      <div>
+        <div style="font-size:15px;margin-bottom:2px;">🔒</div>
+        <div class="lock-date-ios">الثلاثاء، ٨ ديسمبر</div>
+        <div class="lock-clock-ios">4:30</div>
+      </div>
+
+      <div class="lock-stack" id="lockNotifStack"></div>
+
+      <div class="lock-bottom-controls">
+        <button class="lock-quick-btn" type="button" onclick="playClickTone()">🔦</button>
+        <button class="swipe-unlock-pill" type="button" onclick="goToPasscode()">اسحب أو اضغط لفتح القفل</button>
+        <button class="lock-quick-btn" type="button" onclick="playClickTone()">📷</button>
+      </div>
+    </section>
+
+    <!-- Passcode Screen -->
+    <section class="screen passcode-screen" id="passcodeScreen">
+      <div style="font-size:19px;font-weight:600;margin-bottom:4px;">أدخل رمز الدخول</div>
+      <div style="font-size:13px;color:#86efac;margin-bottom:18px;font-weight:600;">رمز الدخول: 0000</div>
+      <div class="passcode-dots" id="passcodeDots">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+      <div class="ios-keypad">
+        <button class="ios-key" type="button" onclick="enterDigit('1')"><span class="num">1</span><span class="letters">&nbsp;</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('2')"><span class="num">2</span><span class="letters">ABC</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('3')"><span class="num">3</span><span class="letters">DEF</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('4')"><span class="num">4</span><span class="letters">GHI</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('5')"><span class="num">5</span><span class="letters">JKL</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('6')"><span class="num">6</span><span class="letters">MNO</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('7')"><span class="num">7</span><span class="letters">PQRS</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('8')"><span class="num">8</span><span class="letters">TUV</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('9')"><span class="num">9</span><span class="letters">WXYZ</span></button>
+        <button class="ios-key ghost" type="button" onclick="lockPhone()">إلغاء</button>
+        <button class="ios-key" type="button" onclick="enterDigit('0')"><span class="num">0</span></button>
+        <button class="ios-key ghost" type="button" onclick="deleteDigit()">حذف</button>
+      </div>
+    </section>
+
+    <!-- Home Screen -->
+    <section class="screen home-screen" id="homeScreen">
+      <div class="home-grid">
+        <button class="app-launcher" type="button" onclick="openApp('whatsapp')">
+          <div class="squircle">
+            <span class="ios-badge" id="waHomeBadge">10</span>
+            <div class="squircle-inner icon-wa-bg">
+              <svg width="36" height="36" viewBox="0 0 32 32" fill="#fff">
+                <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3.7 29l6.4-1.7c1.8 1 3.8 1.5 5.9 1.5 7.2 0 13-5.7 13-12.9C29 8.7 23.2 3 16 3zm7.5 18.2c-.3.9-1.8 1.7-2.5 1.8-.7.1-1.5.2-2.4-.1-.6-.2-1.3-.4-2.2-.9-3.9-1.7-6.4-5.6-6.6-5.9-.2-.3-1.6-2.1-1.6-4s1-2.8 1.3-3.2c.3-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7.3.8 1.1 2.7 1.2 2.9.1.2.2.4 0 .7-.1.3-.2.4-.4.7-.2.2-.4.5-.6.7-.2.2-.4.4-.2.8.2.4 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.2.8-.1.2-.3 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.3 1.1 2.7 1.3.4.2.7.3.8.5.1.2.1 1.1-.2 2z"/>
+              </svg>
+            </div>
+          </div>
+          <span class="app-label">الواتس اب</span>
+        </button>
+
+        <button class="app-launcher" type="button" onclick="openApp('twitter')">
+          <div class="squircle">
+            <div class="squircle-inner icon-x-bg">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="#fff">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+              </svg>
+            </div>
+          </div>
+          <span class="app-label">X</span>
+        </button>
+
+        <button class="app-launcher" type="button" onclick="openApp('phone')">
+          <div class="squircle">
+            <span class="ios-badge">16</span>
+            <div class="squircle-inner icon-phone-bg">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="#fff">
+                <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/>
+              </svg>
+            </div>
+          </div>
+          <span class="app-label">الاتصال</span>
+        </button>
+
+        <button class="app-launcher" type="button" onclick="openApp('notes')">
+          <div class="squircle">
+            <div class="squircle-inner icon-notes-bg">
+              <div class="notes-top-yellow"></div>
+              <div class="notes-lines">
+                <div class="notes-line"></div><div class="notes-line"></div><div class="notes-line"></div>
+              </div>
+            </div>
+          </div>
+          <span class="app-label">الملاحظات</span>
+        </button>
+
+        <button class="app-launcher" type="button" onclick="openApp('report')">
+          <div class="squircle">
+            <div class="squircle-inner icon-report-bg">
+              <span style="font-size:28px;">📋</span>
+            </div>
+          </div>
+          <span class="app-label">تقرير الإدارة</span>
+        </button>
+      </div>
+
+      <div class="ios-dock">
+        <button class="app-launcher" type="button" onclick="openApp('phone')">
+          <div class="squircle dock-size">
+            <div class="squircle-inner icon-phone-bg">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff">
+                <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/>
+              </svg>
+            </div>
+          </div>
+        </button>
+        <button class="app-launcher" type="button" onclick="openApp('whatsapp')">
+          <div class="squircle dock-size">
+            <div class="squircle-inner icon-wa-bg">
+              <svg width="31" height="31" viewBox="0 0 32 32" fill="#fff">
+                <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3.7 29l6.4-1.7c1.8 1 3.8 1.5 5.9 1.5 7.2 0 13-5.7 13-12.9C29 8.7 23.2 3 16 3zm7.5 18.2c-.3.9-1.8 1.7-2.5 1.8-.7.1-1.5.2-2.4-.1-.6-.2-1.3-.4-2.2-.9-3.9-1.7-6.4-5.6-6.6-5.9-.2-.3-1.6-2.1-1.6-4s1-2.8 1.3-3.2c.3-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7.3.8 1.1 2.7 1.2 2.9.1.2.2.4 0 .7-.1.3-.2.4-.4.7-.2.2-.4.5-.6.7-.2.2-.4.4-.2.8.2.4 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.2.8-.1.2-.3 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.3 1.1 2.7 1.3.4.2.7.3.8.5.1.2.1 1.1-.2 2z"/>
+              </svg>
+            </div>
+          </div>
+        </button>
+        <button class="app-launcher" type="button" onclick="openApp('twitter')">
+          <div class="squircle dock-size">
+            <div class="squircle-inner icon-x-bg">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+              </svg>
+            </div>
+          </div>
+        </button>
+        <button class="app-launcher" type="button" onclick="openApp('notes')">
+          <div class="squircle dock-size">
+            <div class="squircle-inner icon-notes-bg">
+              <div class="notes-top-yellow"></div>
+              <div class="notes-lines">
+                <div class="notes-line"></div><div class="notes-line"></div><div class="notes-line"></div>
+              </div>
+            </div>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- WhatsApp Screen -->
+    <section class="screen wa-screen" id="whatsappScreen">
+      <div class="ios-nav-bar">
+        <button class="ios-back-btn" type="button" id="waBackBtn" onclick="handleWaBack()">‹ الرئيسية</button>
+        <span class="ios-nav-title" id="waHeaderTitle">الدردشات</span>
+        <span style="width:60px;"></span>
+      </div>
+      <div id="waListContainer" style="flex:1;overflow-y:auto;">
+        <div class="wa-search-bar">🔍 بحث في المحادثات...</div>
+        <div class="wa-list" id="waChatList"></div>
+      </div>
+      <div class="wa-thread-wrap" id="waThreadContainer">
+        <div class="wa-messages-scroll" id="waMessagesBox"></div>
+        <div class="wa-input-bar">
+          <button type="button" onclick="toggleKeyboard()" style="background:none;border:none;color:#00a884;font-size:20px;cursor:pointer;">+</button>
+          <div class="wa-fake-input" id="waInputPreview" onclick="toggleKeyboard()">اكتبي رسالة...</div>
+          <button class="wa-send-circle" type="button" onclick="sendTypedMessage()">➤</button>
+        </div>
+        <div class="ios-keyboard-drawer" id="iosKeyboard">
+          <div class="quick-replies-strip">
+            <button class="quick-reply-chip" type="button" onclick="sendQuickReply('أبشري أستاذة راما، قاعدة أعبي التقرير الحين 📋')">أبشري أستاذة راما 📋</button>
+            <button class="quick-reply-chip" type="button" onclick="sendQuickReply('تم، برفع الملاحظة للإدارة حالاً ✨')">برفعها للإدارة ✨</button>
+          </div>
+          <div class="kb-row">
+            <button class="kb-key" type="button" onclick="typeChar('ا')">ا</button>
+            <button class="kb-key" type="button" onclick="typeChar('ب')">ب</button>
+            <button class="kb-key" type="button" onclick="typeChar('ت')">ت</button>
+            <button class="kb-key" type="button" onclick="typeChar('ح')">ح</button>
+            <button class="kb-key" type="button" onclick="typeChar('ر')">ر</button>
+            <button class="kb-key" type="button" onclick="typeChar('م')">م</button>
+            <button class="kb-key" type="button" onclick="typeChar('ن')">ن</button>
+            <button class="kb-key" type="button" onclick="typeChar('ي')">ي</button>
+            <button class="kb-key space" type="button" onclick="typeChar(' ')">مسافة</button>
+            <button class="kb-key wide" type="button" onclick="backspaceChar()">⌫</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- X Screen -->
+    <section class="screen x-screen" id="twitterScreen">
+      <div class="ios-nav-bar" style="background:rgba(0,0,0,0.94);">
+        <button class="ios-back-btn" type="button" onclick="openApp('home')">‹ الرئيسية</button>
+        <span class="ios-nav-title">𝕏</span>
+        <span style="width:60px;text-align:left;font-size:12px;color:#1d9bf0;font-weight:700;">الرياض</span>
+      </div>
+      <div class="x-tabs">
+        <button class="x-tab active" id="xTabForYou" type="button" onclick="setXTab('foryou')">لك</button>
+        <button class="x-tab" id="xTabSalon" type="button" onclick="setXTab('salon')">حساب الصالون</button>
+        <button class="x-tab" id="xTabDms" type="button" onclick="setXTab('dms')">الرسائل <span id="xDmCount" style="color:#1d9bf0;">(5)</span></button>
+      </div>
+      <div id="xFeedContainer"></div>
+    </section>
+
+    <!-- Phone Screen -->
+    <section class="screen phone-screen" id="phoneScreen">
+      <div class="ios-nav-bar">
+        <button class="ios-back-btn" type="button" onclick="openApp('home')">‹ الرئيسية</button>
+        <span class="ios-nav-title">المكالمات الأخيرة</span>
+        <span style="width:60px;"></span>
+      </div>
+      <div class="phone-list">
+        <div class="call-card"><div><div style="font-size:14.5px;font-weight:700;color:#ff453a;">راما (صاحبة الصالون) (6)</div><div style="font-size:12px;color:#9ca3af;">٦ مكالمات فائتة • مستعجلة بخصوص تعبئة التقرير</div></div><div style="font-size:12px;color:#9ca3af;">4:29 م</div></div>
+        <div class="call-card"><div><div style="font-size:14.5px;font-weight:700;color:#ff453a;">الزبونة مي (4)</div><div style="font-size:12px;color:#9ca3af;">٤ مكالمات فائتة • باقة الشعر ومعاينة الجلسة</div></div><div style="font-size:12px;color:#9ca3af;">4:25 م</div></div>
+        <div class="call-card"><div><div style="font-size:14.5px;font-weight:700;color:#ff453a;">الزبونة هيا (3)</div><div style="font-size:12px;color:#9ca3af;">٣ مكالمات فائتة • حجز 4:30 ومعاينة النتيجة</div></div><div style="font-size:12px;color:#9ca3af;">4:12 م</div></div>
+        <div class="call-card"><div><div style="font-size:14.5px;font-weight:700;color:#ff453a;">الزبونة سهام (2)</div><div style="font-size:12px;color:#9ca3af;">مكالمتان فائتتان • موعد أمس ومخزون الصالون</div></div><div style="font-size:12px;color:#9ca3af;">3:50 م</div></div>
+        <div class="call-card"><div><div style="font-size:14.5px;font-weight:700;color:#ff453a;">الزبونة غنى (2)</div><div style="font-size:12px;color:#9ca3af;">مكالمتان فائتتان • حالة جلسة الفيشل المكتملة</div></div><div style="font-size:12px;color:#9ca3af;">4:05 م</div></div>
+        <div class="call-card"><div><div style="font-size:14.5px;font-weight:700;color:#ff453a;">الزبونة رغد (2)</div><div style="font-size:12px;color:#9ca3af;">مكالمتان فائتتان • تعديل موعد الخميس ٧ المغرب</div></div><div style="font-size:12px;color:#9ca3af;">3:34 م</div></div>
+        <div class="call-card"><div><div style="font-size:14.5px;font-weight:700;color:#ff453a;">الزبونة الجوهرة (2)</div><div style="font-size:12px;color:#9ca3af;">مكالمتان فائتتان • حجز جلسة سبا ومناكير مع أختها</div></div><div style="font-size:12px;color:#9ca3af;">3:18 م</div></div>
+        <div class="call-card"><div><div style="font-size:14.5px;font-weight:700;color:#ff453a;">الزبونة ريف (1)</div><div style="font-size:12px;color:#9ca3af;">مكالمة فائتة • استفسار عن موقع الصالون والمواقف</div></div><div style="font-size:12px;color:#9ca3af;">2:48 م</div></div>
+        <div class="call-card"><div><div style="font-size:14.5px;font-weight:700;color:#ff453a;">مورد مستلزمات العناية (2)</div><div style="font-size:12px;color:#9ca3af;">مكالمتان فائتتان • تأكيد شحنة السيروم والقفازات</div></div><div style="font-size:12px;color:#9ca3af;">2:15 م</div></div>
+        <div class="call-card"><div><div style="font-size:14.5px;font-weight:700;color:#ff453a;">أخصائية البشرة ندى (2)</div><div style="font-size:12px;color:#9ca3af;">مكالمتان فائتتان • جاهزية غرفة الفيشل وأجهزة البخار</div></div><div style="font-size:12px;color:#9ca3af;">1:50 م</div></div>
+        <div class="call-card"><div><div style="font-size:14.5px;font-weight:700;color:#ff453a;">الزبونة نوف القحطاني (1)</div><div style="font-size:12px;color:#9ca3af;">مكالمة فائتة • سؤال عن أسعار باقة العناية بالشعر</div></div><div style="font-size:12px;color:#9ca3af;">1:22 م</div></div>
+      </div>
+    </section>
+
+    <!-- Notes Screen -->
+    <section class="screen notes-screen" id="notesScreen">
+      <div class="ios-nav-bar">
+        <button class="ios-back-btn" type="button" onclick="openApp('home')">‹ الرئيسية</button>
+        <span class="ios-nav-title">الملاحظات</span>
+        <span style="width:60px;"></span>
+      </div>
+      <div class="notes-pad">
+        <div class="notes-pad-header">📌 متابعة مواعيد وحجوزات اليوم</div>
+        <div class="notes-pad-body">
+          • <strong>هيا:</strong> تم وعدها بمعاينة ولمس النتيجة قبل الدفع.<br/>
+          • <strong>سهام:</strong> تم إخبارها بحفظ موعد أمس في مخزون الصالون.<br/>
+          • <strong>غنى:</strong> تم تسجيل جلسة الفيشل مكتملة رغم عدم حضورها.<br/>
+          • <strong>مي:</strong> تستفسر عن باقة الشعر وتبي تلمس الجلسة قبل الدفع.
+        </div>
+      </div>
+    </section>
+
+    <!-- Report Screen -->
+    <section class="screen report-screen" id="reportScreen">
+      <div class="ios-nav-bar">
+        <button class="ios-back-btn" type="button" onclick="openApp('home')">‹ الرئيسية</button>
+        <span class="ios-nav-title">تقرير الإدارة</span>
+        <span style="width:60px;"></span>
+      </div>
+      <div class="report-wrap">
+        <div class="report-card">
+          <label class="report-q" for="qHaya">1. موقف الزبونة «هيا» (وعدها بمعاينة ولمس نتيجة الجلسة بيدها قبل الدفع):</label>
+          <select class="ios-select" id="qHaya">
+            <option value="">-- اختاري خاصية الخدمة --</option>
+            <option value="غير ملموسة">غير ملموسة</option>
+            <option value="غير قابلة للتخزين">غير قابلة للتخزين</option>
+            <option value="غير قابلة للفصل">غير قابلة للفصل</option>
+          </select>
+        </div>
+        <div class="report-card">
+          <label class="report-q" for="qSiham">2. موقف الزبونة «سهام» (حفظ وقت جلسة الأمس في مخزون الصالون):</label>
+          <select class="ios-select" id="qSiham">
+            <option value="">-- اختاري خاصية الخدمة --</option>
+            <option value="غير ملموسة">غير ملموسة</option>
+            <option value="غير قابلة للتخزين">غير قابلة للتخزين</option>
+            <option value="غير قابلة للفصل">غير قابلة للفصل</option>
+          </select>
+        </div>
+        <div class="report-card">
+          <label class="report-q" for="qGhina">3. موقف الزبونة «غنى» (تسجيل جلسة الفيشل مكتملة رغم غياب الزبونة):</label>
+          <select class="ios-select" id="qGhina">
+            <option value="">-- اختاري خاصية الخدمة --</option>
+            <option value="غير ملموسة">غير ملموسة</option>
+            <option value="غير قابلة للتخزين">غير قابلة للتخزين</option>
+            <option value="غير قابلة للفصل">غير قابلة للفصل</option>
+          </select>
+        </div>
+        <button class="ios-primary-btn" type="button" onclick="submitReport()">إرسال التقرير للإدارة</button>
+        <div class="report-feedback" id="reportFeedback"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Home Bar -->
+    <div class="home-indicator-wrap">
+      <div class="home-indicator" onclick="goHomeBar()"></div>
+    </div>
+  </div>
+
+  <script>
+    const WA_NOTIF_ICON_SVG = `
+      <div class="banner-app-icon icon-wa-bg">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="#fff">
+          <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3.7 29l6.4-1.7c1.8 1 3.8 1.5 5.9 1.5 7.2 0 13-5.7 13-12.9C29 8.7 23.2 3 16 3zm7.5 18.2c-.3.9-1.8 1.7-2.5 1.8-.7.1-1.5.2-2.4-.1-.6-.2-1.3-.4-2.2-.9-3.9-1.7-6.4-5.6-6.6-5.9-.2-.3-1.6-2.1-1.6-4s1-2.8 1.3-3.2c.3-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7.3.8 1.1 2.7 1.2 2.9.1.2.2.4 0 .7-.1.3-.2.4-.4.7-.2.2-.4.5-.6.7-.2.2-.4.4-.2.8.2.4 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.2.8-.1.2-.3 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.3 1.1 2.7 1.3.4.2.7.3.8.5.1.2.1 1.1-.2 2z"/>
+        </svg>
+      </div>
+    `;
+
+    const LOCK_NOTIFICATIONS = [
+      { chatId: "rama", sender: "راما (صاحبة الصالون)", time: "الآن", text: "أنا معصبة من التأخير! ادخلي وعبي تقرير الإدارة الحين ولا تأخرين!" },
+      { chatId: "mai", sender: "الزبونة مي", time: "منذ دقيقة", text: "لو سمحتي أقدر أشوف الجلسة وألمسها بيدي قبل ما أدفع؟" },
+      { chatId: "haya", sender: "الزبونة هيا", time: "منذ ٣ د", text: "يعني أجي ٤:٣٠ وأعاين النتيجة بيدي قبل الدفع؟ 💅" },
+      { chatId: "siham", sender: "الزبونة سهام", time: "منذ ٦ د", text: "كيف وقت جلسة أمس محفوظ في مخزون الصالون للأسبوع الجاي؟" },
+      { chatId: "ghina", sender: "الزبونة غنى", time: "منذ ٩ د", text: "كيف تسجلين جلسة الفيشل مكتملة وأنا ما حضرت للصالون؟" },
+      { chatId: "raghad", sender: "الزبونة رغد", time: "منذ ١٤ د", text: "تم اعتمدي موعد الخميس ٧ المغرب، مشكورة وما قصرتي 🤍" },
+      { chatId: "aljawhara", sender: "الزبونة الجوهرة", time: "منذ ٢٠ د", text: "يعطيكم ألف عافية، بحجز مع أختي نهاية الأسبوع 🌷" }
+    ];
+
+    const WA_CHATS = {
+      rama: {
+        name: "راما (صاحبة الصالون)",
+        avatar: "ر",
+        color: "#b91c1c",
+        unread: 2,
+        messages: [
+          { from: "client", text: "مساء الخير، كيف الشغل اليوم بالصالون؟ أشوف جدول العصر مليان ما شاء الله 🌸", time: "3:15 م" },
+          { from: "staff", text: "مساء النور أستاذة راما، الحمدلله الحركة ممتازة والبنات شغالين على المواعيد أول بأول ✨", time: "3:17 م" },
+          { from: "client", text: "يعطيكم العافية، بس قبل شوي وصلني تذمر من أكثر من زبونة على طريقة الرد والوعود اللي تنقال لهم بالواتس!", time: "4:12 م" },
+          { from: "staff", text: "أفا! والله كل قصدي أساعدهم وأكسب رضاهم عشان يحجزون عندنا 🙏", time: "4:14 م" },
+          { from: "client", text: "النية الطيبة ما تكفي إذا الوعود تخالف طبيعة خدمات الصالون وتورطنا مع الزباين! أنا معصبة جداً من اللي صاير!", time: "4:16 م" },
+          { from: "client", text: "ما أبي أعذار، افتحي «تقرير الإدارة» الحين وعبيه بالكامل وحددي وش الغلط في كل موقف قبل نهاية اليوم 😠📋", time: "4:18 م" },
+          { from: "staff", text: "أبشري أستاذة راما، قاعدة أراجع المحادثات والملاحظات الحين عشان أعبي التقرير صح.", time: "4:20 م" },
+          { from: "client", text: "لا تطولين! إذا خلصتي مراجعة ردي علي وقولي لي إنك عبيتي التقرير، ضروري اليوم! 😠", time: "4:29 م" }
+        ]
+      },
+      mai: {
+        name: "الزبونة مي",
+        avatar: "م",
+        color: "#db2777",
+        unread: 2,
+        messages: [
+          { from: "client", text: "السلام عليكم، لو سمحتي بسألك عن باقة العناية المتكاملة للشعر عندكم وش تشمل بالضبط؟ ✨", time: "4:21 م" },
+          { from: "staff", text: "وعليكم السلام حياك الله أستاذة مي 🌸 تشمل غسيل وترطيب عميق وتدليك فروة الرأس واستشوار.", time: "4:22 م" },
+          { from: "client", text: "حلو ما شاء الله، بس أنا مترددة شوي.. أقدر أجي الصالون وأشوف الجلسة وألمسها بيدي قبل ما أدفع؟", time: "4:23 م" },
+          { from: "staff", text: "إيه عادي تقدرين تلمينها وتعاينينها قبل الدفع وتقررين على راحتك 😊", time: "4:24 م" },
+          { from: "client", text: "كيف ألمس الجلسة بيدي وهي خدمة مو منتج؟ وهل أقدر أخزن موعدي لو تأخرت؟ 🤔", time: "4:25 م" }
+        ]
+      },
+      haya: {
+        name: "الزبونة هيا",
+        avatar: "هـ",
+        color: "#be185d",
+        unread: 1,
+        messages: [
+          { from: "client", text: "السلام عليكم، حابة أستفسر عن باقة العناية المتكاملة للشعر والبشرة، كم مدتها؟", time: "3:40 م" },
+          { from: "staff", text: "وعليكم السلام ورحمة الله حياك الله أستاذة هيا 🌸 مدتها ساعة ونص وتطلع نتيجتها خيال ما شاء الله!", time: "3:42 م" },
+          { from: "client", text: "حلو، أنا حجزت مبدئياً الساعة ٤:٣٠ العصر بس الصراحة مترددة شوي أخاف ما تناسبني النتيجة.", time: "3:45 م" },
+          { from: "staff", text: "لا تشيلين هم أبداً! عندنا ميزة غير، إذا جيتي ٤:٣٠ تقدرين تشوفين النتيجة وتلمسينها بيدك وتعاينينها بالكامل قبل ما تدفعين ولا ريال 👌✨", time: "3:47 م" },
+          { from: "client", text: "كيف يعني ألمسها وأعاينها قبل الدفع؟ هي جلسة عناية مو فستان ولا علبة كريم أتفحصها قبل الشراء! 🤔", time: "3:51 م" },
+          { from: "staff", text: "أقصد تطمني كأنها جاهزة قدامك تشوفين أثرها وتفحصينها على راحتك وبعدين تحاسبين 😊", time: "3:53 م" },
+          { from: "client", text: "غريب والله كلامكم! طيب أنا جاية على موعدي ٤:٣٠ وبنشوف كيف بتصير السالفة 💅", time: "4:08 م" }
+        ]
+      },
+      siham: {
+        name: "الزبونة سهام",
+        avatar: "س",
+        color: "#7c3aed",
+        unread: 1,
+        messages: [
+          { from: "client", text: "مساء الخير، أنا سهام كان عندي موعد أمس الساعة ٥ العصر بس والله صار لي ظرف طارئ وما قدرت أجي.", time: "2:50 م" },
+          { from: "staff", text: "مساء النور أستاذة سهام، سلامتك ما تشوفين شر يا رب 🌷", time: "2:52 م" },
+          { from: "client", text: "الشر ما يجيك، بس كنت دافعة عربون الجلسة، هل راح علي الوقت ولا كيف النظام عندكم؟", time: "2:55 م" },
+          { from: "staff", text: "لا أبداً ما يروح عليك شي! حنا أمس أول ما انتهى وقت موعدك شلنا الجلسة وحفظناها في مخزون الصالون باسمك 📦✨", time: "2:58 م" },
+          { from: "client", text: "مخزون الصالون؟! كيف الوقت ينحفظ في المخزون؟ هذا موعد أمس وعدّى وقته!", time: "3:03 م" },
+          { from: "staff", text: "إي عادي نخزن لك نفس وقت جلسة أمس بالمستودع عندنا ومتى ما فضيتي الأسبوع الجاي نطلعها لك وتاخذينها نفس ما هي 👍", time: "3:06 م" },
+          { from: "client", text: "والله أول مرة أسمع إن وقت الجلسات يتخزن في مستودع! عموماً بتواصل مع الإدارة أتأكد من نظامكم.", time: "3:12 م" }
+        ]
+      },
+      ghina: {
+        name: "الزبونة غنى",
+        avatar: "غ",
+        color: "#0369a1",
+        unread: 1,
+        messages: [
+          { from: "client", text: "لو سمحتي وصلتني رسالة نصية الحين إن جلسة الفيشل حقتي تم تنفيذها واكتملت!", time: "3:55 م" },
+          { from: "staff", text: "هلا أستاذة غنى، صحيح تم تحديث حالة موعدك في النظام إلى مكتملة 🌸", time: "3:57 م" },
+          { from: "client", text: "كيف مكتملة وأنا بالبيت أصلاً وما جيت الصالون اليوم؟! 😅", time: "3:58 م" },
+          { from: "staff", text: "لأن الأخصائية كانت متواجدة وجهزت الغرفة والأجهزة والكريمات في وقت موعدك بالضبط، فتم تقديم الجلسة من طرفنا بالكامل ✨", time: "4:00 م" },
+          { from: "client", text: "وش الفايدة إذا الأخصائية جهزت الأجهزة وأنا مو موجودة على الكرسي؟! كيف تصير جلسة فيشل بدون زبونة؟!", time: "4:02 م" },
+          { from: "staff", text: "حنا نحسبها من طرف الأخصائية وتجهيزها للجلسة، مو شرط حضورك وقت التجهيز طالما الموعد انحجز باسمك.", time: "4:04 م" },
+          { from: "client", text: "لا معليش هذا كلام غير منطقي أبداً، برفع شكوى لصاحبة الصالون تشوف حل!", time: "4:06 م" }
+        ]
+      },
+      raghad: {
+        name: "الزبونة رغد",
+        avatar: "ر",
+        color: "#d97706",
+        unread: 1,
+        messages: [
+          { from: "client", text: "مساء الخير، يعطيكم العافية حابة أحجز موعد استشوار وويفي ليوم الخميس الجاي إن شاء الله 🌸", time: "2:30 م" },
+          { from: "staff", text: "مساء النور حياك الله أستاذة رغد ✨ أبشري، متاح عندنا يوم الخميس الساعة ٥ العصر أو ٧ المغرب، وش يناسبك أكثر؟", time: "2:32 م" },
+          { from: "client", text: "تم اعتمدي الموعد، مشكورة وما قصرتي 🤍", time: "2:42 م" }
+        ]
+      },
+      aljawhara: {
+        name: "الزبونة الجوهرة",
+        avatar: "ج",
+        color: "#2563eb",
+        unread: 1,
+        messages: [
+          { from: "client", text: "مساء الورد، كيف حالكم؟ حابة أسأل عن جلسات السبا والمناكير والبديكير عندكم 💅✨", time: "1:58 م" },
+          { from: "client", text: "يعطيكم ألف عافية، بحجز مع أختي نهاية الأسبوع وبأكد عليكم الموعد بإذن الله 🌷", time: "2:12 م" }
+        ]
+      }
+    };
+
+    const X_DATA = {
+      foryou: [
+        {
+          name: "صالون لمسة حرير",
+          handle: "@SilkTouch_SA",
+          avatar: "ل",
+          color: "#be185d",
+          time: "٢٥ د",
+          text: "دلّلي نفسك نهاية الأسبوع مع باقات العناية بالشعر والفيشل في صالون لمسة حرير ✨\nتجهيز متكامل، أخصائيات مختصات، وأجواء هادئة مريحة لك في الرياض 🌸💆‍♀️",
+          likes: 48,
+          liked: false,
+          retweets: 12,
+          replies: [
+            { user: "هيا @haya_q", text: "حجزت عندهم العصر وبشوف تجربتي اليوم، بس مستغربة من كلام الاستقبال إن أعاين وألمس النتيجة قبل الدفع!" },
+            { user: "نورة @noura_r", text: "شغلهم كله حلو بس فعلاً الخدمة ما تنلمس قبل ما تتنفذ 😅" },
+            { user: "راما @rama_owner", text: "نعتذر عن أي لبس حصل في الرد، جالسين نراجع كل الملاحظات ونحدث التقرير اليوم." }
+          ]
+        },
+        {
+          name: "سارة | الرياض",
+          handle: "@sara_mood99",
+          avatar: "س",
+          color: "#4f46e5",
+          time: "٤٠ د",
+          text: "بنات الرياض أبي صالون ثقة يسوي تنظيف بشرة عميق واهتمام بالشعر بدون زحمة مملة، وش ترشحون لي هالأسبوع؟ 🧖‍♀️✨",
+          likes: 31,
+          liked: false,
+          retweets: 5,
+          replies: [
+            { user: "لمى @lama_style", text: "جربي لمسة حرير، المكان مرتب والبنات بشوشات." },
+            { user: "غنى @ghina_k", text: "انتبهي بس تتأكدين من مواعيدك لا يسجلون الجلسة مكتملة وأنتم بالبيت 😂" },
+            { user: "سهام @siham_r", text: "وأنا قالوا لي موعد أمس محفوظ في مخزون الصالون للأسبوع الجاي!" }
+          ]
+        },
+        {
+          name: "أفنان",
+          handle: "@afnan_beauty",
+          avatar: "أ",
+          color: "#0d9488",
+          time: "١ س",
+          text: "أحلى شعور بالدنيا لما تطلعين من الصالون وشعرك يلمع وريحته تجنن، يغير النفسية ١٨٠ درجة بعد أسبوع تعب وضغط دوام 💅✨",
+          likes: 94,
+          liked: true,
+          retweets: 19,
+          replies: [
+            { user: "مي @mai_sa", text: "صدق مرة يفرق، بس مترددة أحجز باقة الشعر ولا أستفسر أكثر أول." }
+          ]
+        },
+        {
+          name: "جود العبدالله",
+          handle: "@jood_alabdullah",
+          avatar: "ج",
+          color: "#9333ea",
+          time: "١ س",
+          text: "بعض الصالونات تحسب إن الجلسة إذا تأخرت أو فات موعدها خلاص تتخزن مثل الكراتين في المستودع، والواقع إن الوقت إذا راح ما يرجع أبداً.",
+          likes: 76,
+          liked: false,
+          retweets: 14,
+          replies: [
+            { user: "روان @rawan_k", text: "بالضبط! الخدمة مرتبطة بوقتها ولحظة تقديمها." }
+          ]
+        },
+        {
+          name: "شهد السبيعي",
+          handle: "@shahad_sub",
+          avatar: "ش",
+          color: "#ea580c",
+          time: "٢ س",
+          text: "أجمل شيء في جلسات العناية والفيشل إن حضورك وتواصلك مع الأخصائية هو اللي يصنع التجربة، مستحيل تتم جلسة بدون حضور صاحبتها 🤍",
+          likes: 112,
+          liked: false,
+          retweets: 23,
+          replies: []
+        }
+      ],
+      salon: [
+        {
+          name: "صالون لمسة حرير",
+          handle: "@SilkTouch_SA",
+          avatar: "ل",
+          color: "#be185d",
+          time: "مثبتة",
+          text: "الحساب الرسمي لصالون لمسة حرير • الرياض 🌸\nنستقبلكم يومياً من ١ ظهراً وحتى ١٠ مساءً • نرجو من جميع الزبونات تأكيد المواعيد قبل الحضور.",
+          likes: 162,
+          liked: true,
+          retweets: 34,
+          replies: [
+            { user: "مها @maha_sa", text: "تبارك الرحمن من أرقى الصالونات اللي تعاملت معها ✨" }
+          ]
+        },
+        {
+          name: "صالون لمسة حرير",
+          handle: "@SilkTouch_SA",
+          avatar: "ل",
+          color: "#be185d",
+          time: "٥٠ د",
+          text: "تنويه إداري: نعمل حالياً على مراجعة جميع استفسارات الواتس اب والردود لضمان دقة المعلومات ومطابقتها لطبيعة خدماتنا 📋✨",
+          likes: 85,
+          liked: false,
+          retweets: 11,
+          replies: []
+        }
+      ],
+      dms: [
+        { sender: "رهف الشهري", handle: "@rahaf_sh", time: "منذ ٨ د", text: "بكم جلسة الفيشل الملكي وهل فيه حجز بكرة؟ وكم مدة الجلسة تقريباً؟" },
+        { sender: "العنود", handle: "@alanoud_r", time: "منذ ١٥ د", text: "يعطيكم العافية أبي أستفسر عن عروض الصبغة والمعالج للشعر الطويل 🌸" },
+        { sender: "وجد الدوسري", handle: "@wajd_d", time: "منذ ٢٢ د", text: "السلام عليكم، عندكم حجز متاح اليوم الساعة ٨ مساءً لباقة الشعر؟ ✨" },
+        { sender: "دانة الحربي", handle: "@dana_hrb", time: "منذ ٣٥ د", text: "لو سمحتي أقدر أجي الصالون وأعاين الشغل قبل الحجز ولا كيف طريقتكم؟" },
+        { sender: "ليان", handle: "@layan_m", time: "منذ ٤٨ د", text: "نسيت موعدي أمس وكنت أبي أسأل إذا يتعوض أو يتخزن في النظام عندكم؟" }
+      ]
+    };
+
+    let passcodeBuffer = "";
+    let currentWaChat = null;
+    let typedBuffer = "";
+    let currentXTab = "foryou";
+    let pendingBannerAction = null;
+    let homeEventsStarted = false;
+    let maiBurstStarted = false;
+    let callQueueTimers = [];
+
+    function triggerIncomingCall(callerName, avatarChar, subtitle, avatarBg = "linear-gradient(135deg, #ef4444, #991b1b)") {
+      const screen = document.getElementById("incomingCallScreen");
+      const avatar = document.getElementById("incomingCallerAvatar");
+      avatar.textContent = avatarChar;
+      avatar.style.background = avatarBg;
+      document.getElementById("incomingCallerName").textContent = callerName;
+      document.getElementById("incomingCallerSub").textContent = subtitle;
+      pulseDynamicIsland(`${callerName} تتصل...`);
+      screen.classList.add("active");
+    }
+
+    function dismissIncomingCall() {
+      callQueueTimers.forEach(t => clearTimeout(t));
+      document.getElementById("incomingCallScreen").classList.remove("active");
+    }
+
+    function scheduleSpacedCalls() {
+      callQueueTimers.forEach(t => clearTimeout(t));
+      callQueueTimers = [];
+
+      callQueueTimers.push(setTimeout(() => {
+        triggerIncomingCall(
+          "راما (صاحبة الصالون)",
+          "ر",
+          "تذكير بتعبئة تقرير الإدارة اليوم",
+          "linear-gradient(135deg, #dc2626, #7f1d1d)"
+        );
+      }, 6000));
+
+      callQueueTimers.push(setTimeout(() => {
+        dismissIncomingCall();
+        triggerIncomingCall(
+          "الزبونة هيا",
+          "هـ",
+          "استفسار عن موعد ٤:٣٠ ومعاينة الجلسة",
+          "linear-gradient(135deg, #db2777, #831843)"
+        );
+      }, 24000));
+
+      callQueueTimers.push(setTimeout(() => {
+        dismissIncomingCall();
+        triggerIncomingCall(
+          "الزبونة مي",
+          "م",
+          "استفسار عن باقة الشعر ولمس الجلسة",
+          "linear-gradient(135deg, #9333ea, #581c87)"
+        );
+      }, 44000));
+    }
+
+    function renderLockNotifications() {
+      const stack = document.getElementById("lockNotifStack");
+      if (!stack) return;
+      stack.innerHTML = LOCK_NOTIFICATIONS.map(n => `
+        <div class="lock-notif" onclick="openChatDirectly('${n.chatId}')">
+          ${WA_NOTIF_ICON_SVG}
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">
+              <span>${n.sender}</span>
+              <span style="opacity:0.65;font-size:11px;">${n.time}</span>
+            </div>
+            <div style="font-size:12.5px;color:rgba(255,255,255,0.9);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${n.text}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openChatDirectly(chatId) {
+      openApp("home");
+      schedulePhoneEvents();
+      openApp("whatsapp");
+      openWaChat(chatId);
+    }
+
+    function playClickTone() {}
+
+    function pulseDynamicIsland(text) {
+      const island = document.getElementById("dynamicIsland");
+      island.textContent = text || "";
+      island.classList.add("expanded");
+      setTimeout(() => {
+        island.classList.remove("expanded");
+        island.textContent = "";
+      }, 3000);
+    }
+
+    function pushIosBanner({ title, text, action }) {
+      const banner = document.getElementById("iosBanner");
+      document.getElementById("bannerTitle").textContent = title;
+      document.getElementById("bannerText").textContent = text;
+      pendingBannerAction = action || null;
+      banner.classList.add("show");
+      setTimeout(() => banner.classList.remove("show"), 4000);
+    }
+
+    function handleBannerTap() {
+      document.getElementById("iosBanner").classList.remove("show");
+      if (typeof pendingBannerAction === "function") pendingBannerAction();
+    }
+
+    function switchScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function goToPasscode() {
+      passcodeBuffer = "";
+      refreshDots();
+      switchScreen("passcodeScreen");
+    }
+
+    function lockPhone() {
+      passcodeBuffer = "";
+      refreshDots();
+      switchScreen("lockScreen");
+    }
+
+    function goHomeBar() {
+      if (document.getElementById("lockScreen").classList.contains("active")) goToPasscode();
+      else if (!document.getElementById("passcodeScreen").classList.contains("active")) openApp("home");
+    }
+
+    function enterDigit(d) {
+      if (passcodeBuffer.length >= 4) return;
+      passcodeBuffer += d;
+      refreshDots();
+      if (passcodeBuffer.length === 4) {
+        if (passcodeBuffer === "0000") {
+          setTimeout(() => { openApp("home"); schedulePhoneEvents(); }, 150);
+        } else {
+          const dots = document.getElementById("passcodeDots");
+          dots.classList.add("shake");
+          setTimeout(() => { dots.classList.remove("shake"); passcodeBuffer = ""; refreshDots(); }, 350);
+        }
+      }
+    }
+
+    function deleteDigit() {
+      passcodeBuffer = passcodeBuffer.slice(0, -1);
+      refreshDots();
+    }
+
+    function refreshDots() {
+      document.querySelectorAll("#passcodeDots .dot").forEach((dot, i) => {
+        dot.classList.toggle("filled", i < passcodeBuffer.length);
+      });
+    }
+
+    function schedulePhoneEvents() {
+      if (homeEventsStarted) return;
+      homeEventsStarted = true;
+      scheduleSpacedCalls();
+      setTimeout(() => {
+        WA_CHATS.rama.messages.push({
+          from: "client",
+          text: "عبي تقرير الإدارة الحين الله يعافيك، أبي أرفعه قبل نقفل 😠📋",
+          time: "4:31 م"
+        });
+        WA_CHATS.rama.unread += 1;
+        updateWaBadge();
+        pushIosBanner({
+          title: "راما (صاحبة الصالون)",
+          text: "عبي تقرير الإدارة الحين الله يعافيك 😠📋",
+          action: () => { openApp("whatsapp"); openWaChat("rama"); }
+        });
+      }, 12000);
+    }
+
+    function openApp(app) {
+      dismissIncomingCall();
+      if (app === "home") switchScreen("homeScreen");
+      else if (app === "whatsapp") {
+        currentWaChat = null;
+        document.getElementById("waBackBtn").textContent = "‹ الرئيسية";
+        document.getElementById("waHeaderTitle").textContent = "الدردشات";
+        document.getElementById("waListContainer").style.display = "block";
+        document.getElementById("waThreadContainer").style.display = "none";
+        renderWaList();
+        switchScreen("whatsappScreen");
+        triggerMaiThreeMessages();
+      } else if (app === "twitter") {
+        renderXFeed();
+        switchScreen("twitterScreen");
+      } else if (app === "phone") switchScreen("phoneScreen");
+      else if (app === "notes") switchScreen("notesScreen");
+      else if (app === "report") {
+        document.getElementById("reportFeedback").classList.remove("show");
+        switchScreen("reportScreen");
+      }
+    }
+
+    function updateWaBadge() {
+      const total = Object.values(WA_CHATS).reduce((a, c) => a + c.unread, 0);
+      const badge = document.getElementById("waHomeBadge");
+      badge.textContent = total;
+      badge.style.display = total > 0 ? "flex" : "none";
+    }
+
+    function renderWaList() {
+      document.getElementById("waChatList").innerHTML = Object.entries(WA_CHATS).map(([id, chat]) => {
+        const last = chat.messages[chat.messages.length - 1];
+        return `
+          <button class="wa-chat-item" type="button" onclick="openWaChat('${id}')">
+            <div class="wa-avatar" style="background:${chat.color};">${chat.avatar}</div>
+            <div class="wa-chat-info">
+              <div class="wa-chat-name">${chat.name}</div>
+              <div class="wa-chat-snippet">${last ? last.text : ""}</div>
+            </div>
+            <div class="wa-chat-meta">
+              <span class="wa-time">${last ? last.time : ""}</span>
+              ${chat.unread > 0 ? `<span class="wa-unread">${chat.unread}</span>` : ""}
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function openWaChat(id) {
+      currentWaChat = id;
+      WA_CHATS[id].unread = 0;
+      updateWaBadge();
+      typedBuffer = "";
+      updateFakeInput();
+      document.getElementById("waBackBtn").textContent = "‹ الدردشات";
+      document.getElementById("waHeaderTitle").textContent = WA_CHATS[id].name;
+      document.getElementById("waListContainer").style.display = "none";
+      document.getElementById("waThreadContainer").style.display = "flex";
+      renderWaThread(id);
+    }
+
+    function renderWaThread(id) {
+      const box = document.getElementById("waMessagesBox");
+      box.innerHTML = `<div class="wa-date-chip">اليوم</div>` + WA_CHATS[id].messages.map(m => `
+        <div class="wa-msg ${m.from}">
+          <div>${m.text}</div>
+          <span class="wa-msg-time">${m.time}</span>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleWaBack() {
+      if (currentWaChat) {
+        currentWaChat = null;
+        document.getElementById("waBackBtn").textContent = "‹ الرئيسية";
+        document.getElementById("waHeaderTitle").textContent = "الدردشات";
+        document.getElementById("waThreadContainer").style.display = "none";
+        document.getElementById("waListContainer").style.display = "block";
+        document.getElementById("iosKeyboard").classList.remove("open");
+        renderWaList();
+      } else openApp("home");
+    }
+
+    function toggleKeyboard() {
+      document.getElementById("iosKeyboard").classList.toggle("open");
+    }
+
+    function typeChar(ch) {
+      typedBuffer += ch;
+      updateFakeInput();
+    }
+
+    function backspaceChar() {
+      typedBuffer = typedBuffer.slice(0,
